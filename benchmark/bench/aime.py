@@ -1,4 +1,5 @@
 """Прогон модели на AIME 2026 (MathArena/aime_2026): ответ на каждую задачу — целое число 0..999."""
+
 import json
 import re
 import sys
@@ -25,8 +26,10 @@ def _generate(generate_fn: Callable[..., str], prompt: str, retries: int = 3) ->
             answer = generate_fn(prompt=prompt) or ""
             return THINK_RE.sub("", answer).strip()
         except Exception as e:  # noqa: BLE001
-            print(f"[WARN] | attempt {attempt + 1}/{retries} failed: {e}", file=sys.stderr)
-            time.sleep(2 ** attempt)
+            print(
+                f"[WARN] | attempt {attempt + 1}/{retries} failed: {e}", file=sys.stderr
+            )
+            time.sleep(2**attempt)
     return ""
 
 
@@ -78,7 +81,9 @@ def run_aime(
         tqdm(total=len(tasks), desc="AIME", unit="req", ncols=80) as bar,
     ):
         futures = {
-            pool.submit(_generate, generate_fn, PROMPT.format(problem=row["problem"])): (row, attempt)
+            pool.submit(
+                _generate, generate_fn, PROMPT.format(problem=row["problem"])
+            ): (row, attempt)
             for row, attempt in tasks
         }
         for future in as_completed(futures):

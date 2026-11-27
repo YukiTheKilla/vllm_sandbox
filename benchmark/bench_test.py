@@ -4,11 +4,16 @@ from functools import partial
 
 import bench
 
-#NOTE: Cписок моделей
-#Qwen3.8-Flash-Next-GSQ-RCO-IQ2_XS
+# NOTE: Cписок моделей
+# strata
+# Qwen/Qwen3.8-Flash-Next-GSQ-RCO-IQ2_XS
 
-#NOTE: Соответствующие функции запуска
+# vllm
+# Qwen/Qwen3.5-2B
+
+# NOTE: Соответствующие функции запуска
 # $strata launch --family qwen --model IQ2_XS --port 8081 --parallel 8 --context 5k
+# $vllm serve ./models/Qwen/Qwen3.5-2B --host 127.0.0.1 --port 8081 --max-model-len 5120 --served-model-name Qwen/Qwen3.5-2B --language-model-only
 
 # Пример вычисления параметров
 # reasoning_budget_tokens = 3072 (in llama.cpp or include the function opeanai_model_generate_single_answer)
@@ -18,8 +23,9 @@ import bench
 # -c for llama.cpp = workers * max_context_window = 1 * 5120 = 5120
 # strata context is for each worker only => 5120 = 5k
 
-#NOTE: Тут важно поменять модель
-model_name = "Qwen3.8-Flash-Next-GSQ-RCO-IQ2_XS"
+# NOTE: Тут важно поменять модель
+model_name = "Qwen/Qwen3.5-2B"
+log_name = model_name.rsplit("/", 1)[-1]
 
 generate = partial(
     bench.opeanai_model_generate_single_answer,
@@ -33,13 +39,15 @@ generate = partial(
 
 if __name__ == "__main__":
     runs = (
-        (bench.run_ifbench, f"log/model_answers/ifbench/{model_name}.jsonl"),
-        (bench.run_gpqa_diamond, f"log/model_answers/gpqa_diamond/{model_name}.jsonl"),
-        (bench.run_aime, f"log/model_answers/aime/{model_name}.jsonl"),
+        (bench.run_ifbench, f"log/model_answers/ifbench/{log_name}.jsonl"),
+        (bench.run_gpqa_diamond, f"log/model_answers/gpqa_diamond/{log_name}.jsonl"),
+        (bench.run_aime, f"log/model_answers/aime/{log_name}.jsonl"),
     )
     for run, path in runs:
-        score, elapsed = run(generate, responses_path=path, workers=1, limit=5)
+        score, elapsed = run(generate, responses_path=path, workers=1, limit=10)
         bench.append_time_spend(path, elapsed)
-        print(f"[INFO] | {model_name} | {score:.1f} | {elapsed:.0f} sec")
-    
-    bench.bench_summary(log_dir="log/model_answers", save_plot="benchmark/figures/results") # Для создания графиков GPQA Diamond, Aime, IFBench.
+        print(f"[INFO] | {log_name} | {score:.1f} | {elapsed:.0f} sec")
+
+    bench.bench_summary(
+        log_dir="log/model_answers", save_plot="benchmark/figures/results"
+    )  # Для создания графиков GPQA Diamond, Aime, IFBench.

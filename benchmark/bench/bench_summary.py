@@ -38,7 +38,10 @@ def is_correct(
             return bool(rec[key])
     if "target" in rec and "predicted" in rec:
         predicted = rec["predicted"]
-        return predicted is not None and str(predicted).strip() == str(rec["target"]).strip()
+        return (
+            predicted is not None
+            and str(predicted).strip() == str(rec["target"]).strip()
+        )
     if bench == "ifbench" and {"prompt", "response"} <= rec.keys():
         return ifbench_judge(ifbench_repo, ifbench_mode)(rec["prompt"], rec["response"])
     return None
@@ -125,11 +128,13 @@ def plot(
     styles = []
     for i in range(len(models)):
         cycle, color = divmod(i, len(palette))
-        styles.append({
-            "facecolor": palette[color],
-            "edgecolor": "#333333" if cycle else "none",
-            "hatch": "/" * cycle,
-        })
+        styles.append(
+            {
+                "facecolor": palette[color],
+                "edgecolor": "#333333" if cycle else "none",
+                "hatch": "/" * cycle,
+            }
+        )
 
     handles = [Patch(label=model, **style) for model, style in zip(models, styles)]
     legend_height = 0.65 + 0.24 * len(models)
@@ -144,7 +149,9 @@ def plot(
         ("time", "Время выполнения, сек", "Figure_2.png"),
     ):
         fig, ax = plt.subplots(figsize=(11, height), facecolor="#fcfcfb")
-        fig.subplots_adjust(left=0.10, right=0.97, top=0.95, bottom=legend_height / height)
+        fig.subplots_adjust(
+            left=0.10, right=0.97, top=0.95, bottom=legend_height / height
+        )
         ax.set_facecolor("#fcfcfb")
         ax.spines[["top", "right"]].set_visible(False)
         ax.set_axisbelow(True)
@@ -162,7 +169,9 @@ def plot(
             bars = ax.bar(xs, values, width=width * 0.88, **style)
             ax.bar_label(bars, fmt="%.1f", padding=4, fontsize=10)
 
-        peak = max((row[key] for row in results.values() if row[key] is not None), default=0)
+        peak = max(
+            (row[key] for row in results.values() if row[key] is not None), default=0
+        )
         ax.set_ylim(0, 110 if key == "score" else max(1, peak * 1.15))
         ax.set_xlim(-0.5, len(benches) - 0.5)
         ax.set_xticks(positions, list(benches.values()))
@@ -195,16 +204,20 @@ def bench_summary(
 ) -> list[dict]:
     log_dir = Path(log_dir)
     files = [
-        path for path in sorted(log_dir.glob("*/*.jsonl"))
+        path
+        for path in sorted(log_dir.glob("*/*.jsonl"))
         if path.parent.name != "squad"
     ]
     if not files:
         raise FileNotFoundError(f"Нет JSONL-файлов по пути {log_dir}/*/*.jsonl")
 
     rows = [parse(path, ifbench_repo, ifbench_mode) for path in files]
-    rows.sort(key=lambda row: (
-        row["bench"], -(row["score"] if row["score"] is not None else -1)
-    ))
+    rows.sort(
+        key=lambda row: (
+            row["bench"],
+            -(row["score"] if row["score"] is not None else -1),
+        )
+    )
     if show_table:
         print_table(rows)
     if show_plot or save_plot is not None:

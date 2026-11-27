@@ -30,8 +30,10 @@ def _generate(generate_fn: Callable[..., str], prompt: str, retries: int = 3) ->
             answer = generate_fn(prompt=prompt) or ""
             return THINK_RE.sub("", answer).strip()
         except Exception as e:  # noqa: BLE001
-            print(f"[WARN] | attempt {attempt + 1}/{retries} failed: {e}", file=sys.stderr)
-            time.sleep(2 ** attempt)
+            print(
+                f"[WARN] | attempt {attempt + 1}/{retries} failed: {e}", file=sys.stderr
+            )
+            time.sleep(2**attempt)
     return ""
 
 
@@ -86,13 +88,22 @@ def run_gpqa_diamond(
         ThreadPoolExecutor(workers) as pool,
         tqdm(total=len(tasks), desc="GPQA Diamond", unit="req", ncols=80) as bar,
     ):
-        futures = {pool.submit(_generate, generate_fn, prompt): i for i, (prompt, _) in enumerate(tasks)}
+        futures = {
+            pool.submit(_generate, generate_fn, prompt): i
+            for i, (prompt, _) in enumerate(tasks)
+        }
         for future in as_completed(futures):
             i, response = futures[future], future.result()
             prompt, target = tasks[i]
             predicted = _extract_answer(response)
             correct += predicted == target
-            record = {"id": i, "target": target, "predicted": predicted, "prompt": prompt, "response": response}
+            record = {
+                "id": i,
+                "target": target,
+                "predicted": predicted,
+                "prompt": prompt,
+                "response": response,
+            }
             f.write(json.dumps(record, ensure_ascii=False) + "\n")
             f.flush()
             bar.update()

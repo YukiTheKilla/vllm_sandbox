@@ -1,6 +1,7 @@
 """Прогон модели на Humanity's Last Exam (cais/hle), только текстовые вопросы.
 Ответы в HLE свободной формы, поэтому правильность оценивает модель-судья.
 """
+
 import json
 import re
 import sys
@@ -43,8 +44,10 @@ def _generate(generate_fn: Callable[..., str], prompt: str, retries: int = 3) ->
             answer = generate_fn(prompt=prompt) or ""
             return THINK_RE.sub("", answer).strip()
         except Exception as e:  # noqa: BLE001
-            print(f"[WARN] | attempt {attempt + 1}/{retries} failed: {e}", file=sys.stderr)
-            time.sleep(2 ** attempt)
+            print(
+                f"[WARN] | attempt {attempt + 1}/{retries} failed: {e}", file=sys.stderr
+            )
+            time.sleep(2**attempt)
     return ""
 
 
@@ -55,16 +58,22 @@ def _load_rows() -> list[dict]:
         ["id", "question", "image", "answer", "answer_type"]
     )
     # generate_fn принимает только текст, вопросы с картинками пропускаются
-    return [{k: v for k, v in row.items() if k != "image"} for row in ds if not row["image"]]
+    return [
+        {k: v for k, v in row.items() if k != "image"} for row in ds if not row["image"]
+    ]
 
 
-def _solve(generate_fn: Callable[..., str], judge_fn: Callable[..., str], row: dict) -> dict:
+def _solve(
+    generate_fn: Callable[..., str], judge_fn: Callable[..., str], row: dict
+) -> dict:
     response = _generate(generate_fn, PROMPT.format(question=row["question"]))
     judgement = ""
     if response:  # пустой ответ неверен без вызова судьи
         judgement = _generate(
             judge_fn,
-            JUDGE_PROMPT.format(question=row["question"], response=response, answer=row["answer"]),
+            JUDGE_PROMPT.format(
+                question=row["question"], response=response, answer=row["answer"]
+            ),
         )
     verdicts = VERDICT_RE.findall(judgement.replace("*", ""))
     return {
