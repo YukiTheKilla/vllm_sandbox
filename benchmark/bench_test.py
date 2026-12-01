@@ -29,6 +29,7 @@ log_name = model_name.rsplit("/", 1)[-1]
 
 generate = partial(
     bench.opeanai_model_generate_single_answer,
+    base_url="http://127.0.0.1:8000/v1",
     model_name=model_name,
     max_new_tokens=4096,
     reasoning_budget_tokens=3072,
@@ -40,7 +41,7 @@ generate = partial(
 if __name__ == "__main__":
     runs = (
         #(bench.run_ifbench, f"log/model_answers/ifbench/{log_name}.jsonl"),
-        (bench.run_gpqa_diamond, f"log/model_answers/gpqa_diamond/1worker_{log_name}_1gpu.jsonl"),
+        (bench.run_gpqa_diamond, f"log/model_answers/gpqa_diamond/2worker_{log_name}_2gpu.jsonl"),
         #(bench.run_aime, f"log/model_answers/aime/{log_name}.jsonl"),
     )
     for run, path in runs:
