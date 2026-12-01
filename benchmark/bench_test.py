@@ -39,10 +39,11 @@ generate = partial(
 )
 
 if __name__ == "__main__":
+    workers_num = 2
     runs = (
-        #(bench.run_ifbench, f"log/model_answers/ifbench/{log_name}.jsonl"),
-        (bench.run_gpqa_diamond, f"log/model_answers/gpqa_diamond/2worker_{log_name}_2gpu.jsonl"),
-        #(bench.run_aime, f"log/model_answers/aime/{log_name}.jsonl"),
+        (bench.run_ifbench, f"log/benchmark/ifbench/{workers_num}-workers_{log_name}.jsonl"),
+        #(bench.run_gpqa_diamond, f"log/model_answers/gpqa_diamond/{workers_num}-worker_{log_name}.jsonl"),
+        (bench.run_aime, f"log/benchmark/aime/{workers_num}-workers_{log_name}.jsonl"),
     )
     for run, path in runs:
         score, elapsed = run(generate, responses_path=path, workers=4, limit=50)
@@ -50,5 +51,5 @@ if __name__ == "__main__":
         print(f"[INFO] | {log_name} | {score:.1f} | {elapsed:.0f} sec")
 
     bench.bench_summary(
-        log_dir="log/model_answers", save_plot="benchmark/figures/results"
+        log_dir="log/benchmark", save_plot="figures/benchmark"
     )  # Для создания графиков GPQA Diamond, Aime, IFBench.

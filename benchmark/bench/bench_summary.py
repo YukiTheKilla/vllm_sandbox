@@ -199,7 +199,7 @@ def bench_summary(
     ifbench_repo: str | Path = "IFBench",
     ifbench_mode: IFBenchMode = "loose",
     show_table: bool = True,
-    show_plot: bool = True,
+    show_plot: bool = False,
     save_plot: str | Path | None = None,
 ) -> list[dict]:
     log_dir = Path(log_dir)
