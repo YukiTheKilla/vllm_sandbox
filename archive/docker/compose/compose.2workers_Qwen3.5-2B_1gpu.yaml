@@ -27,7 +27,6 @@ x-stage: &stage
     - --master-addr=api
     - --master-port=29501
     - --gpu-memory-utilization=0.65
-    - --disable-flashinfer-autotune
     - --language-model-only
 
 services:

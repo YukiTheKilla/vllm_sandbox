@@ -1,0 +1,36 @@
+#to test diff between my personal computer speed and rented computer speed
+x-stage: &stage
+  image: vllm/vllm-openai:v0.34.0
+  pull_policy: never
+  shm_size: 1gb
+  volumes:
+    - type: bind
+      source: ../../models/Qwen/Qwen3.5-2B
+      target: /model
+      read_only: true
+      bind:
+        create_host_path: false
+  environment:
+    NCCL_SOCKET_IFNAME: eth0
+    NCCL_MULTI_RANK_GPU_ENABLE: "1"
+  entrypoint:
+    - vllm
+    - serve
+    - /model
+    - --served-model-name=Qwen/Qwen3.5-2B
+    - --max-model-len=5120
+    - --max-num-seqs=4
+    - --tensor-parallel-size=1
+    - --nnodes=1
+    - --language-model-only
+
+services:
+  api:
+    <<: *stage
+    command: ["--node-rank=0", "--host=0.0.0.0", "--port=8000"]
+    ports: ["127.0.0.1:8081:8000"]
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - {driver: nvidia, device_ids: ["0"], capabilities: [gpu]}

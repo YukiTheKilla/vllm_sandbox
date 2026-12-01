@@ -21,13 +21,12 @@ x-stage: &stage
     - --max-num-seqs=1
     - --max-num-batched-tokens=5120
     - --distributed-executor-backend=mp
-    - --tensor-parallel-size=1
+    - --tensor-parallel-size=2
     - --disable-custom-all-reduce
-    - --nnodes=1
+    - --nnodes=2
     - --master-addr=api
     - --master-port=29501
-    - --gpu-memory-utilization=0.65
-    - --disable-flashinfer-autotune
+    - --gpu-memory-utilization=0.90
     - --language-model-only
 
 services:
@@ -40,3 +39,12 @@ services:
         reservations:
           devices:
             - {driver: nvidia, device_ids: ["0"], capabilities: [gpu]}
+
+  worker:
+    <<: *stage
+    command: ["--node-rank=1", "--headless"]
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - {driver: nvidia, device_ids: ["1"], capabilities: [gpu]}

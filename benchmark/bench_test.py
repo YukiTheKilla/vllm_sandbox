@@ -39,12 +39,12 @@ generate = partial(
 
 if __name__ == "__main__":
     runs = (
-        (bench.run_ifbench, f"log/model_answers/ifbench/{log_name}.jsonl"),
-        (bench.run_gpqa_diamond, f"log/model_answers/gpqa_diamond/{log_name}.jsonl"),
-        (bench.run_aime, f"log/model_answers/aime/{log_name}.jsonl"),
+        #(bench.run_ifbench, f"log/model_answers/ifbench/{log_name}.jsonl"),
+        (bench.run_gpqa_diamond, f"log/model_answers/gpqa_diamond/1worker_{log_name}_1gpu.jsonl"),
+        #(bench.run_aime, f"log/model_answers/aime/{log_name}.jsonl"),
     )
     for run, path in runs:
-        score, elapsed = run(generate, responses_path=path, workers=1, limit=10)
+        score, elapsed = run(generate, responses_path=path, workers=4, limit=50)
         bench.append_time_spend(path, elapsed)
         print(f"[INFO] | {log_name} | {score:.1f} | {elapsed:.0f} sec")
 

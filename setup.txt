@@ -1,0 +1,15 @@
+sudo apt update
+sudo apt install -y fish curl kitty-terminfo
+fish
+curl -fsSL https://raw.githubusercontent.com/jorgebucaran/fisher/main/functions/fisher.fish | source; and fisher install jorgebucaran/fisher
+test -f ~/.config/fish/functions/fish_prompt.fish; and mv -i ~/.config/fish/functions/fish_prompt.fish ~/.config/fish/functions/fish_prompt.fish.bak
+fisher install netologist/theme-lambda
+chsh -s /usr/bin/fish
+exec fish
+sudo apt install -y docker.io docker-compose-v2                                                                                                                                                          127 (0.127s) < 16:02:05
+sudo systemctl enable --now docker
+sudo docker compose version
+sudo docker run --rm hello-world
+curl -fsSL https://astral.sh/uv/install.sh | sh
+fish_add_path ~/.local/bin
+uv --version
