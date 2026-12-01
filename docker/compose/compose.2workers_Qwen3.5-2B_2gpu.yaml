@@ -11,7 +11,7 @@ x-stage: &stage
         create_host_path: false
   environment:
     NCCL_SOCKET_IFNAME: eth0
-    NCCL_MULTI_RANK_GPU_ENABLE: "1"
+
   entrypoint:
     - vllm
     - serve
@@ -22,7 +22,6 @@ x-stage: &stage
     - --max-num-batched-tokens=5120
     - --distributed-executor-backend=mp
     - --tensor-parallel-size=2
-    - --disable-custom-all-reduce
     - --nnodes=2
     - --master-addr=api
     - --master-port=29501
