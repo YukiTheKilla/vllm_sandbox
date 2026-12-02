@@ -99,6 +99,7 @@ def plot(
     *,
     show_plot: bool = True,
     save_plot: str | Path | None = None,
+    base_colors: Literal[3, 4] = 3,
 ) -> None:
     import os
 
@@ -112,7 +113,9 @@ def plot(
         "gpqa_diamond": "GPQA Diamond",
         "ifbench": "IFBench",
     }
-    palette = ("tab:blue", "tab:orange", "tab:green")
+    if base_colors not in (3, 4):
+        raise ValueError("base_colors must be 3 or 4")
+    palette = ("tab:blue", "tab:orange", "tab:green", "tab:purple")[:base_colors]
     results = {
         (row["bench"], row["model"].removeprefix(f"{row['bench']}_")): row
         for row in rows
@@ -201,6 +204,7 @@ def bench_summary(
     show_table: bool = True,
     show_plot: bool = False,
     save_plot: str | Path | None = None,
+    base_colors: Literal[3, 4] = 3,
 ) -> list[dict]:
     log_dir = Path(log_dir)
     files = [
@@ -221,7 +225,7 @@ def bench_summary(
     if show_table:
         print_table(rows)
     if show_plot or save_plot is not None:
-        plot(rows, show_plot=show_plot, save_plot=save_plot)
+        plot(rows, show_plot=show_plot, save_plot=save_plot, base_colors=base_colors)
     return rows
 
 

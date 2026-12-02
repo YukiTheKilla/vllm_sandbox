@@ -90,7 +90,7 @@ def run_hle(
     generate_fn: Callable[..., str],
     judge_fn: Callable[..., str] | None = None,
     responses_path: str | Path = "src/bench/log/hle.jsonl",
-    workers: int = 1,
+    batch: int = 1,
     limit: int | None = 50,
 ) -> tuple[float, float]:
     """Возвращает (accuracy в %, время в секундах).
@@ -108,7 +108,7 @@ def run_hle(
     responses_path.parent.mkdir(parents=True, exist_ok=True)
     with (
         responses_path.open("w", encoding="utf-8") as f,
-        ThreadPoolExecutor(workers) as pool,
+        ThreadPoolExecutor(batch) as pool,
         tqdm(total=len(rows), desc="HLE", unit="req", ncols=80) as bar,
     ):
         futures = [pool.submit(_solve, generate_fn, judge_fn, row) for row in rows]

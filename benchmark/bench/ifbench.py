@@ -38,7 +38,7 @@ def run_ifbench(
     ifbench_dir: str | Path = "IFBench",
     data: str | Path = "IFBench/data/IFBench_test.jsonl",
     responses_path: str | Path = "src/bench/log/ifbench.jsonl",
-    workers: int = 1,
+    batch: int = 1,
     strict: bool = False,
     limit: int | None = 50,
 ) -> tuple[float, float]:
@@ -64,7 +64,7 @@ def run_ifbench(
     responses_path.parent.mkdir(parents=True, exist_ok=True)
     with (
         responses_path.open("w", encoding="utf-8") as f,
-        ThreadPoolExecutor(workers) as pool,
+        ThreadPoolExecutor(batch) as pool,
         tqdm(total=len(inputs), desc="IFBench", unit="req", ncols=80) as bar,
     ):
         futures = {

@@ -17,7 +17,7 @@ import bench
 # strata context is for each worker only => 5120 = 5k
 
 # NOTE: Тут важно поменять модель и число worker-ов для правильного названия логов
-model_name = "Qwen/Qwen3.5-9B"
+model_name = "Qwen/Qwen3.5-2B"
 workers_num = 4
 
 log_name = model_name.rsplit("/", 1)[-1]
@@ -39,10 +39,10 @@ if __name__ == "__main__":
         (bench.run_aime, f"log/benchmark/aime/{workers_num}-workers_{log_name}.jsonl"),
     )
     for run, path in runs:
-        score, elapsed = run(generate, responses_path=path, workers=4, limit=50)
+        score, elapsed = run(generate, responses_path=path, batch=4, limit=50) #for data-parallel 16 (other 4)
         bench.append_time_spend(path, elapsed)
         print(f"[INFO] | {log_name} | {score:.1f} | {elapsed:.0f} sec")
 
     bench.bench_summary(
-        log_dir="log/benchmark", save_plot="figures/benchmark"
+        log_dir="log/benchmark", save_plot="figures/benchmark", base_colors=3
     )  # Для создания графиков GPQA Diamond, Aime, IFBench.

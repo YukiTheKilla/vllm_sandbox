@@ -58,7 +58,7 @@ def run_aime(
     generate_fn: Callable[..., str],
     dataset: str = "MathArena/aime_2026",
     responses_path: str | Path = "src/bench/log/aime_2026_responses.jsonl",
-    workers: int = 1,
+    batch: int = 1,
     repeats: int = 1,
     limit: int | None = None,
 ) -> tuple[float, float]:
@@ -77,7 +77,7 @@ def run_aime(
     responses_path.parent.mkdir(parents=True, exist_ok=True)
     with (
         responses_path.open("w", encoding="utf-8") as f,
-        ThreadPoolExecutor(workers) as pool,
+        ThreadPoolExecutor(batch) as pool,
         tqdm(total=len(tasks), desc="AIME", unit="req", ncols=80) as bar,
     ):
         futures = {

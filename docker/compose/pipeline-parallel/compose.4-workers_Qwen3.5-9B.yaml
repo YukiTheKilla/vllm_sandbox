@@ -20,6 +20,7 @@ x-stage: &stage
     - --max-model-len=5120
     - --max-num-seqs=4
     - --max-num-batched-tokens=5120
+    - --kv-cache-memory-bytes=1073741824
     - --distributed-executor-backend=mp
     - --tensor-parallel-size=1
     - --pipeline-parallel-size=4

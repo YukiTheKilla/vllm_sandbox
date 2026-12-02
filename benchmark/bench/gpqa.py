@@ -69,7 +69,7 @@ def run_gpqa_diamond(
     generate_fn: Callable[..., str],
     data: str | Path | None = None,
     responses_path: str | Path = "src/bench/log/gpqa_diamond.jsonl",
-    workers: int = 1,
+    batch: int = 1,
     seed: int = 0,
     limit: int | None = 50,
 ) -> tuple[float, float]:
@@ -85,7 +85,7 @@ def run_gpqa_diamond(
     responses_path.parent.mkdir(parents=True, exist_ok=True)
     with (
         responses_path.open("w", encoding="utf-8") as f,
-        ThreadPoolExecutor(workers) as pool,
+        ThreadPoolExecutor(batch) as pool,
         tqdm(total=len(tasks), desc="GPQA Diamond", unit="req", ncols=80) as bar,
     ):
         futures = {
