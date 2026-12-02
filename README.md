@@ -1,11 +1,12 @@
 # vLLM Sandbox
 
-Small personal sandbox to learn everything related to vLLM and Docker.
+Small personal sandbox to learn everything related to vLLM and Docker. All the main reasults is stored here _archive/figures_.
 
 It is 3 possible configurations of vllm model launch that I want to test with Docker and vLLM: 
 1. Container solo model vllm launch.
-2. Container sharded model vllm launch with 2 gpu.
-3. Container sharded model vllm launch with 2 gpu when gpu is on the diff PC. (optional)
+2. Container sharded (tensor-parallel) model vllm launch with 2 gpu.
+3. Container sharded (tensor-parallel) model vllm launch with 4 gpu.
+4. Container sharded (pipeline-parallel) model vllm launch with 4 gpu.
 
 ###### Container launch
 sudo docker compose -f compose.___name___.yaml up -d --remove-orphans
@@ -16,7 +17,7 @@ sudo docker compose -f compose.___name___.yaml stop
 
 ### P.S. Running the benchmark on immers.cloud
 
-I rented a VM with two RTX 2080 Ti GPUs from immers.cloud and connected from my local machine:
+I rented a VMs with RTX 2080 Ti x2, and RTX 3080 x4 GPUs from immers.cloud and connected from my local machine:
 
 ```bash
 ssh -i ~/.ssh/test-123413-YukiTheKilla.pem \

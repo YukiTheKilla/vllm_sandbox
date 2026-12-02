@@ -1,10 +1,11 @@
+#to test diff between my personal computer speed and rented computer speed
 x-stage: &stage
   image: vllm/vllm-openai:v0.34.0
   pull_policy: never
   shm_size: 1gb
   volumes:
     - type: bind
-      source: ../../models/Qwen/Qwen3.5-9B
+      source: ../../../models/Qwen/Qwen3.5-2B
       target: /model
       read_only: true
       bind:
@@ -16,13 +17,13 @@ x-stage: &stage
     - vllm
     - serve
     - /model
-    - --served-model-name=Qwen/Qwen3.5-9B
-    - --max-model-len=20480
+    - --served-model-name=Qwen/Qwen3.5-2B
+    - --max-model-len=5120
     - --max-num-seqs=4
-    - --max-num-batched-tokens=20480
+    - --max-num-batched-tokens=5120
     - --distributed-executor-backend=mp
-    - --tensor-parallel-size=2
-    - --nnodes=2
+    - --tensor-parallel-size=1
+    - --nnodes=1
     - --master-addr=api
     - --master-port=29501
     - --language-model-only
@@ -37,12 +38,3 @@ services:
         reservations:
           devices:
             - {driver: nvidia, device_ids: ["0"], capabilities: [gpu]}
-
-  worker:
-    <<: *stage
-    command: ["--node-rank=1", "--headless"]
-    deploy:
-      resources:
-        reservations:
-          devices:
-            - {driver: nvidia, device_ids: ["1"], capabilities: [gpu]}

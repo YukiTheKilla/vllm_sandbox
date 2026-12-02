@@ -39,10 +39,10 @@ generate = partial(
 )
 
 if __name__ == "__main__":
-    workers_num = 2
+    workers_num = 4
     runs = (
         (bench.run_ifbench, f"log/benchmark/ifbench/{workers_num}-workers_{log_name}.jsonl"),
-        #(bench.run_gpqa_diamond, f"log/model_answers/gpqa_diamond/{workers_num}-worker_{log_name}.jsonl"),
+        (bench.run_gpqa_diamond, f"log/model_answers/gpqa_diamond/{workers_num}-worker_{log_name}.jsonl"),
         (bench.run_aime, f"log/benchmark/aime/{workers_num}-workers_{log_name}.jsonl"),
     )
     for run, path in runs:
