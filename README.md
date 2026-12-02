@@ -75,7 +75,7 @@
 
 ![Data-parallel benchmark scores](<archive/figures/benchmark/3080 x4/data-parallel/Figure_1.png>)
 
-В этом прогоне четыре реплики Qwen3.5-2B дали почти линейное ускорение на AIME (4,02×) и ускорение в 3,53× на GPQA Diamond. На IFBench переход с одной реплики на две практически не изменил время (47 и 48 с), а четыре реплики сократили его до 32 с.
+В этом прогоне четыре реплики Qwen3.5-2B дали почти линейное ускорение на AIME (4,02x) и ускорение в 3,53x на GPQA Diamond. На IFBench переход с одной реплики на две практически не изменил время (47 и 48 с), а четыре реплики сократили его до 32 с.
 
 ![Data-parallel benchmark times](<archive/figures/benchmark/3080 x4/data-parallel/Figure_2.png>)
 
