@@ -7,6 +7,7 @@ It is 3 possible configurations of vllm model launch that I want to test with Do
 2. Container sharded (tensor-parallel) model vllm launch with 2 gpu.
 3. Container sharded (tensor-parallel) model vllm launch with 4 gpu.
 4. Container sharded (pipeline-parallel) model vllm launch with 4 gpu.
+5. Container sharded (data-parallel) model vllm launch with 4 gpu.
 
 ###### Container launch
 sudo docker compose -f compose.___name___.yaml up -d --remove-orphans
