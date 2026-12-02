@@ -4,14 +4,7 @@ from functools import partial
 
 import bench
 
-# NOTE: Cписок моделей
-# strata
-# Qwen/Qwen3.8-Flash-Next-GSQ-RCO-IQ2_XS
-
-# vllm
-# Qwen/Qwen3.5-2B
-
-# NOTE: Соответствующие функции запуска
+# NOTE: Функции запуска моделей без контейнеров
 # $strata launch --family qwen --model IQ2_XS --port 8081 --parallel 8 --context 5k
 # $vllm serve ./models/Qwen/Qwen3.5-2B --host 127.0.0.1 --port 8081 --max-model-len 5120 --served-model-name Qwen/Qwen3.5-2B --language-model-only
 
@@ -23,10 +16,11 @@ import bench
 # -c for llama.cpp = workers * max_context_window = 1 * 5120 = 5120
 # strata context is for each worker only => 5120 = 5k
 
-# NOTE: Тут важно поменять модель
-model_name = "Qwen/Qwen3.5-2B"
-log_name = model_name.rsplit("/", 1)[-1]
+# NOTE: Тут важно поменять модель и число worker-ов для правильного названия логов
+model_name = "Qwen/Qwen3.5-9B"
+workers_num = 4
 
+log_name = model_name.rsplit("/", 1)[-1]
 generate = partial(
     bench.opeanai_model_generate_single_answer,
     base_url="http://127.0.0.1:8000/v1",
@@ -39,10 +33,9 @@ generate = partial(
 )
 
 if __name__ == "__main__":
-    workers_num = 4
     runs = (
         (bench.run_ifbench, f"log/benchmark/ifbench/{workers_num}-workers_{log_name}.jsonl"),
-        (bench.run_gpqa_diamond, f"log/model_answers/gpqa_diamond/{workers_num}-worker_{log_name}.jsonl"),
+        (bench.run_gpqa_diamond, f"log/benchmark/gpqa_diamond/{workers_num}-workers_{log_name}.jsonl"),
         (bench.run_aime, f"log/benchmark/aime/{workers_num}-workers_{log_name}.jsonl"),
     )
     for run, path in runs:
