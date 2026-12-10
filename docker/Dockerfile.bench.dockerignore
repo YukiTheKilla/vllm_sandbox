@@ -1,0 +1,6 @@
+**
+!requirements.txt
+!benchmark/**/*.py
+!IFBench/evaluation_lib.py
+!IFBench/data/IFBench_test.jsonl
+!IFBench/ifbench/*.py

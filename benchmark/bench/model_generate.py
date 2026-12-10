@@ -1,52 +1,6 @@
-"""Функции для отправки запросов на модели"""
+"""Функция для отправки запросов на модели"""
 
-import torch
 from openai import OpenAI
-from transformers import AutoModelForCausalLM, AutoTokenizer
-
-
-def hf_transformers_model_generate_single_answer(
-    model_name: str = "Qwen/Qwen3.5-4B",
-    device: str = "cuda",
-    torch_dtype=torch.bfloat16,
-    prompt: str = "London is the capital of ",
-    max_new_tokens: int = 512,
-    do_sample: bool = False,
-    temperature: float = 1,
-    top_p: float = 0.95,
-):
-    device = torch.device(device)
-    print(device)
-
-    tokenizer = AutoTokenizer.from_pretrained(model_name)
-    model = AutoModelForCausalLM.from_pretrained(
-        model_name,
-        dtype=torch_dtype,
-        device_map=device,
-    ).to(device)
-
-    inputs = tokenizer(prompt, return_tensors="pt")
-    inputs = inputs.to(device)
-
-    if do_sample == True:
-        outputs = model.generate(
-            **inputs,
-            max_new_tokens=max_new_tokens,
-            do_sample=do_sample,
-            temperature=temperature,
-            top_p=top_p,
-        )
-    else:
-        outputs = model.generate(
-            **inputs,
-            max_new_tokens=max_new_tokens,
-            do_sample=do_sample,
-        )
-
-    answer = tokenizer.decode(outputs[0], skip_special_tokens=True)
-
-    return answer
-
 
 # $strata launch --family swift --model IQ2_XS --port 8081 --parallel 8 --context 5k
 # $strata launch --family qwen --model IQ2_XS --port 8081 --parallel 8 --context 5k

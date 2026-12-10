@@ -33,15 +33,15 @@ generate = partial(
 )
 
 if __name__ == "__main__":
-    #runs = (
-    #    (bench.run_ifbench, f"log/benchmark/ifbench/{workers_num}-workers_{log_name}.jsonl"),
-    #    (bench.run_gpqa_diamond, f"log/benchmark/gpqa_diamond/{workers_num}-workers_{log_name}.jsonl"),
-    #    (bench.run_aime, f"log/benchmark/aime/{workers_num}-workers_{log_name}.jsonl"),
-    #)
-    #for run, path in runs:
-    #    score, elapsed = run(generate, responses_path=path, batch=4, limit=50) #for data-parallel 16 (other 4)
-    #    bench.append_time_spend(path, elapsed)
-    #    print(f"[INFO] | {log_name} | {score:.1f} | {elapsed:.0f} sec")
+    runs = (
+        (bench.run_ifbench, f"log/benchmark/ifbench/{workers_num}-workers_{log_name}.jsonl"),
+        (bench.run_gpqa_diamond, f"log/benchmark/gpqa_diamond/{workers_num}-workers_{log_name}.jsonl"),
+        (bench.run_aime, f"log/benchmark/aime/{workers_num}-workers_{log_name}.jsonl"),
+    )
+    for run, path in runs:
+        score, elapsed = run(generate, responses_path=path, batch=4, limit=50) #for data-parallel 16 (other 4)
+        bench.append_time_spend(path, elapsed)
+        print(f"[INFO] | {log_name} | {score:.1f} | {elapsed:.0f} sec")
     
     bench.bench_summary(
         log_dir="log/benchmark", save_plot="figures/benchmark", base_colors=3

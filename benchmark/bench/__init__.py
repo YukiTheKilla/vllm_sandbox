@@ -4,14 +4,12 @@ from .gpqa import run_gpqa_diamond
 from .hle import run_hle
 from .ifbench import run_ifbench
 from .model_generate import (
-    hf_transformers_model_generate_single_answer,
     opeanai_model_generate_single_answer,
 )
 
 __all__ = [
     "append_time_spend",
     "bench_summary",
-    "hf_transformers_model_generate_single_answer",
     "opeanai_model_generate_single_answer",
     "run_aime",
     "run_gpqa_diamond",
