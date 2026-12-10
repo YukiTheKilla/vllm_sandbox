@@ -5,7 +5,7 @@ x-stage: &stage
   shm_size: 1gb
   volumes:
     - type: bind
-      source: ../../models/Qwen/Qwen3.5-2B
+      source: ../../../models/Qwen/Qwen3.5-2B
       target: /model
       read_only: true
       bind:
@@ -28,7 +28,7 @@ services:
   api:
     <<: *stage
     command: ["--node-rank=0", "--host=0.0.0.0", "--port=8000"]
-    ports: ["127.0.0.1:8081:8000"]
+    ports: ["127.0.0.1:8000:8000"]
     deploy:
       resources:
         reservations:

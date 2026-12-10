@@ -4,7 +4,7 @@ x-stage: &stage
   shm_size: 1gb
   volumes:
     - type: bind
-      source: ./models/Qwen/Qwen3.5-2B
+      source: ../../../models/Qwen/Qwen3.5-2B
       target: /model
       read_only: true
       bind:
