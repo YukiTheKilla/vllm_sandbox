@@ -79,9 +79,9 @@
 
 ![Data-parallel benchmark times](<archive/figures/benchmark/3080 x4/data-parallel/Figure_2.png>)
 
-### P.S. Running the benchmark on immers.cloud
+### P.S. Запуск бенчмарка на immers.cloud
 
-I rented a VMs with RTX 2080 Ti x2, and RTX 3080 x4 GPUs from immers.cloud and connected from my local machine:
+Я арендовал виртуальные машины с графическими процессорами RTX 2080 Ti x2 и RTX 3080 x4 на immers.cloud и подключился к ним со своего локального компьютера:
 
 ```bash
 ssh -i ~/.ssh/test-123413-YukiTheKilla.pem \
@@ -89,13 +89,13 @@ ssh -i ~/.ssh/test-123413-YukiTheKilla.pem \
   ubuntu@195.208.95.146
 ```
 
-On the VM, I ran the commands in `immers.cloud setup.txt`. I only needed the `transformers` library from `requirements.txt`. I downloaded the model with:
+На виртуальной машине выполнил команды из файла `immers.cloud setup.txt`. Мне понадобилась только библиотека `huggingface-hub` из файла `requirements.txt` для загрузки открытой модели. Модель я загрузил с помощью команды:
 
 ```bash
 hf download Qwen/Qwen3.5-2B --local-dir models/Qwen/Qwen3.5-2B
 ```
 
-From a separate terminal on my local machine, I opened an SSH tunnel to forward port `8000`. I kept this terminal open while running the benchmark:
+С помощью отдельного терминала на локальном компьютере я открыл SSH-туннель для перенаправления порта `8000` с виртуальной машины на свой персональный компьютер. Этот терминал оставался открытым во время выполнения теста.
 
 ```bash
 ssh -i ~/.ssh/test-123413-YukiTheKilla.pem \
@@ -106,23 +106,36 @@ ssh -i ~/.ssh/test-123413-YukiTheKilla.pem \
   ubuntu@195.208.95.146
 ```
 
-Back on the VM, I pulled the vLLM image:
+На виртуальной машине я загрузил образ vLLM:
 
 ```bash
 sudo docker pull --platform=linux/amd64 vllm/vllm-openai:v0.34.0
 ```
 
-I started vLLM with `sudo docker compose` using the YAML files in `docker/compose/`. Then I ran the benchmark on my pc:
+Запустил vLLM с помощью команды sudo docker compose, используя YAML-файлы из папки docker/compose/. 
 
+###### Запуск контейнера
 ```bash
-venv/bin/python benchmark/bench_test.py
+sudo docker compose -f docker/compose/___parallel type___/___name___.yaml up -d --remove-orphans
+```
+###### Вывод API логов 
+```bash
+sudo docker compose -f docker/compose/___parallel type___/___name___.yaml logs -f api #логи запуска api
+```
+###### Остановка контейнера
+```bash
+sudo docker compose -f docker/compose/___parallel type___/___name___.yaml stop
 ```
 
-###### Container launch
-sudo docker compose -f compose.___name___.yaml up -d --remove-orphans
-###### API logs
-sudo docker compose -f compose.___name___.yaml logs -f api #логи запуска api
-###### Containers stop
-sudo docker compose -f compose.___name___.yaml stop
-##### Reconnect the API container to the Compose network
-sudo docker network connect --alias api pipeline-parallel_default pipeline-parallel-api-1
+###### Переподключение API контейнера к Compose сети
+```bash
+sudo docker network connect --alias api __parallel type__default __parallel type__-api-1
+```
+
+Затем запустил bench_test на своем компьютере через docker контейнер, перед этим собрав его через dockerfile.
+
+```bash
+sudo docker build --network=host -f docker/Dockerfile.bench -t vllm-bench .  
+
+sudo docker run --rm --network host --user "$(id -u):$(id -g)" -v "$PWD/log:/app/log" -v "$PWD/figures:/app/figures" vllm-bench
+```
