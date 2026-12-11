@@ -1,6 +1,6 @@
 """Функция для отправки запросов на модели"""
 
-from openai import OpenAI
+from openai import OpenAI, omit
 
 # $strata launch --family swift --model IQ2_XS --port 8081 --parallel 8 --context 5k
 # $strata launch --family qwen --model IQ2_XS --port 8081 --parallel 8 --context 5k
@@ -28,12 +28,6 @@ def opeanai_model_generate_single_answer(
 ):
     client = OpenAI(base_url=base_url, api_key="none")
 
-    sampling = (
-        {"temperature": temperature, "top_p": top_p}
-        if do_sample
-        else {"temperature": 0.0}
-    )
-
     extra_body = {"top_k": top_k} if do_sample else {}
     if reasoning_budget_tokens is not None:
         extra_body["reasoning_budget_tokens"] = reasoning_budget_tokens
@@ -43,7 +37,8 @@ def opeanai_model_generate_single_answer(
         messages=[{"role": "user", "content": prompt}],
         max_tokens=max_new_tokens,
         extra_body=extra_body,
-        **sampling,
+        temperature=temperature if do_sample else 0.0,
+        top_p=top_p if do_sample else omit,
     )
 
     return response.choices[0].message.content

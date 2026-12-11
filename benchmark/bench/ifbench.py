@@ -13,6 +13,7 @@ from tqdm import tqdm
 
 THINK_RE = re.compile(r"<think>.*?</think>", re.DOTALL)
 
+
 def _generate(generate_fn: Callable[..., str], prompt: str, retries: int = 3) -> str:
     for attempt in range(retries):
         try:

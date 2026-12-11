@@ -3,7 +3,14 @@ import sys
 from dataclasses import replace
 from functools import cache
 from pathlib import Path
-from typing import Literal
+from typing import Literal, TypedDict
+
+
+class BarStyle(TypedDict):
+    facecolor: str
+    edgecolor: str
+    hatch: str
+
 
 IFBenchMode = Literal["loose", "strict"]
 SCORE_KEYS = ("score", "correct", "passed", "follow_all_instructions")
@@ -128,7 +135,7 @@ def plot(
     positions = range(len(benches))
     width = 0.72 / len(models)
 
-    styles = []
+    styles: list[BarStyle] = []
     for i in range(len(models)):
         cycle, color = divmod(i, len(palette))
         styles.append(
