@@ -1,4 +1,6 @@
 models/*
+.hf_token
+stored_tokens
 
 # Byte-compiled / optimized / DLL files
 __pycache__/

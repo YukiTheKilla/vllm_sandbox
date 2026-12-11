@@ -132,10 +132,21 @@ sudo docker compose -f docker/compose/___parallel type___/___name___.yaml stop
 sudo docker network connect --alias api __parallel type__default __parallel type__-api-1
 ```
 
-Затем запустил bench_test на своем компьютере через docker контейнер, перед этим собрав его через dockerfile.
+Затем запустил bench_test на своем компьютере через docker контейнер, перед этим сохранив токен huggingface и собрав его образ через dockerfile.
 
 ```bash
+export HF_TOKEN_PATH="$PWD/.hf_token"
+hf auth login # Появится файл .hf_token и файл stored_tokens
+
 sudo docker build --network=host -f docker/Dockerfile.bench -t vllm-bench .  
 
-sudo docker run --rm --network host --user "$(id -u):$(id -g)" -v "$PWD/log:/app/log" -v "$PWD/figures:/app/figures" vllm-bench
+sudo docker run --rm \
+            --network host \
+            --user "$(id -u):$(id -g)" \
+            -v "$PWD/log:/app/log" \
+            -v "$PWD/figures:/app/figures" \
+            -v "$PWD/.hf_token:/app/.hf_token:ro" \
+            -e HF_TOKEN_PATH=/app/.hf_token \
+            -e HF_HOME=/tmp/huggingface \
+            vllm-bench
 ```
